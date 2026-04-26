@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'KaliteX AI' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+</head>
+<body>
+<div class="kx-shell">
+  {% if current_user %}
+  <aside class="kx-rail" aria-label="Ana navigasyon">
+    <div class="kx-brand">
+      <div class="kx-logo">KX</div>
+      <div class="kx-brand-text"><strong>KaliteX AI</strong><span>{{ role_label }}</span></div>
+    </div>
+    <nav class="kx-nav">
+      {% for item in nav_modules %}
+      <a class="kx-nav-item" href="{{ url_for(item.endpoint) }}" title="{{ item.purpose }}">
+        <span class="kx-nav-icon">{{ item.icon }}</span><span>{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <a class="kx-nav-item kx-logout" href="{{ url_for('logout') }}"><span class="kx-nav-icon">⎋</span><span>Çıkış</span></a>
+  </aside>
+  {% endif %}
+  <main class="kx-main">
+    {% if current_user %}
+    <header class="kx-topbar">
+      <form class="kx-global-search" action="{{ url_for('global_search') }}" method="get" role="search">
+        <input id="globalSearchInput" name="q" autocomplete="off" placeholder="Proje, seri no, uygunsuzluk no, hata tipi ara...  Ctrl + K">
+        <button class="kx-btn kx-btn-primary" type="submit">Ara</button>
+      </form>
+      <div class="kx-top-actions">
+        <span class="kx-user-chip">{{ current_user.full_name or current_user.username }} · {{ role_label }}</span>
+        <button class="kx-btn kx-btn-ghost" id="themeToggle" type="button">Tema Değiştir</button>
+      </div>
+    </header>
+    {% else %}
+    <header class="kx-topbar"><div><strong>KaliteX AI</strong><span>Endüstriyel Fan Kalite Kontrol</span></div></header>
+    {% endif %}
+    {% with messages=get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="kx-alert-stack">{% for cat,msg in messages %}<div class="kx-alert {{cat}}">{{msg}}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<div class="kx-command-palette" id="commandPalette" hidden>
+  <div class="kx-command-box">
+    <div class="kx-command-head"><strong>Komut Paleti</strong><button type="button" data-close-palette>×</button></div>
+    <input id="paletteInput" placeholder="Komut veya kayıt ara...">
+    <div class="kx-command-results" id="paletteResults"></div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

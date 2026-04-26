@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="kx-panel">
+  <h1>Global Arama</h1>
+  <p>Proje no, seri no, müşteri, uygunsuzluk no veya hata tipi üzerinden arama.</p>
+  {% if query and query|length < 2 %}<div class="kx-alert warning">Arama için en az 2 karakter girin.</div>{% endif %}
+  <div class="kx-search-results">
+    {% for item in results %}
+    <a class="kx-search-row" href="{{ item.url }}"><span class="kx-badge">{{ item.type }}</span><strong>{{ item.title }}</strong><small>{{ item.meta }}</small></a>
+    {% else %}<p>Sonuç bulunamadı.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="kx-grid dashboard">
+  <div class="kx-command-deck">
+    <div class="kx-section-kicker">Operasyon Paneli</div>
+    <h1>Günlük kalite akışını tek ekrandan yönetin.</h1>
+    <p>En kritik işlemler dashboard üzerinde büyük, görev odaklı komutlar halinde konumlandırıldı.</p>
+    <div class="kx-actions">
+      {% for command in commands %}
+      <a class="kx-btn {{ command.class }}" href="{{ url_for(command.endpoint) }}"><strong>{{ command.label }}</strong><small>{{ command.description }}</small></a>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="kx-side-panel">
+    <h3>Bugün</h3>
+    <div class="kx-metric-tile"><span>Toplam Kayıt</span><strong>{{stats.total}}</strong></div>
+    <div class="kx-metric-tile"><span>Açık Uygunsuzluk</span><strong>{{stats.open_nc}}</strong></div>
+  </aside>
+</section>
+<section class="kx-two">
+  <div class="kx-panel">
+    <h2>Son Kalite Kayıtları</h2>
+    {% for r in records %}
+    <article class="kx-quality-card">
+      <div><strong>{{r.project}} / {{r.product}}</strong><span>{{r.serial_number}} · {{r.customer}}</span></div>
+      <span class="kx-badge {{ 'ok' if r.general_status=='OK' else 'danger' }}">{{r.general_status}}</span>
+      <div class="kx-card-actions"><a href="{{ url_for('report', record_id=r.id, kind='excel') }}">Excel</a><a href="{{ url_for('report', record_id=r.id, kind='pdf') }}">PDF</a></div>
+    </article>
+    {% else %}<p>Henüz kayıt yok.</p>{% endfor %}
+  </div>
+  <div class="kx-panel kx-ai-panel">
+    <h2>AI Öneri Alanı</h2>
+    {% for n in ncs %}<article class="kx-nc-card"><strong>{{n.error_type}}</strong><span class="kx-badge risk">{{n.risk_level}}</span><p>{{n.ai_suggestion}}</p></article>{% else %}<p>Onay bekleyen AI önerisi yok.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}
